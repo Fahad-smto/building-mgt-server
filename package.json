@@ -1,0 +1,21 @@
+{
+  "name": "b11-assingment-12",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cord": "^1.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "env": "^0.0.2",
+    "express": "^5.1.0",
+    "mongodb": "^6.17.0",
+    "nodemon": "^3.1.10"
+  }
+}
