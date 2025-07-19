@@ -1,50 +1,175 @@
 const express = require("express");
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion } = require("mongodb");
 require("dotenv").config();
 
 const app = express();
 const port = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
+// CORS options to allow frontend with credentials
+const corsOptions = {
+  origin: "http://localhost:5173", // frontend URL
+  credentials: true,               // allow cookies/auth headers
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
-// Routes (placeholder for now)
+// Root route
 app.get("/", (req, res) => {
   res.send("Building Management Server is running");
 });
- 
-
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.ep2308b.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
-
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+// Create MongoClient with Stable API version
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
     strict: true,
     deprecationErrors: true,
-  }
+  },
 });
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
-    // Send a ping to confirm a successful connection
+
+    const apartmentCollection = client.db("towerTrackDB").collection("apartments");
+    const agreementCollection = client.db("towerTrackDB").collection("agreements");
+    const announcementsCollection = client.db("towerTrackDB").collection('announcements')  
+
+
+
+    // Insert apartment (use only for development/testing)
+    app.post("/apartments", async (req, res) => {
+      try {
+        const apartment = req.body;
+        const result = await apartmentCollection.insertOne(apartment);
+        res.send(result);
+      } catch (error) {
+        console.error("Error inserting apartment:", error);
+        res.status(500).send({ error: "Failed to insert apartment" });
+      }
+    });
+
+    // make announcement
+
+    app.post("/announcements", async (req, res) => {
+      const { title, message, date } = req.body;
+
+      if (!title || !message) {
+        return res.status(400).send({ error: "Title and message are required" });
+      }
+
+      const announcement = { title, message, date: new Date(date) };
+
+      try {
+        const result = await announcementsCollection.insertOne(announcement);
+        res.send(result); // res.data.insertedId will exist in frontend
+      } catch (error) {
+        res.status(500).send({ error: "Failed to create announcement" });
+      }
+    });
+
+
+    // get announcement
+ 
+    app.get("/announcements", async (req, res) => {
+    try {
+        const announcements = await announcementsCollection
+            .find()
+            .sort({ date: -1 }) // Sort by newest first
+            .toArray();
+
+        res.send(announcements);
+    } catch (error) {
+        res.status(500).send({ error: "Failed to fetch announcements" });
+    }
+});
+
+
+
+
+    app.get("/agreements/:email", async (req, res) => {
+      const email = req.params.email;
+      const result = await agreementCollection.findOne({ email });
+      res.send(result || {});
+    });
+
+
+    // Handle agreement post
+    app.post("/agreements", async (req, res) => {
+      try {
+        const newAgreement = req.body;
+
+        const userEmail = newAgreement.email;
+
+        // Check if user already applied
+        const existing = await agreementCollection.findOne({ email: userEmail });
+
+        if (existing) {
+          return res.status(400).send({ message: "User already applied for an apartment." });
+        }
+
+        // Add default status
+        newAgreement.status = "pending";
+
+        const result = await agreementCollection.insertOne(newAgreement);
+        res.send(result);
+      } catch (error) {
+        console.error("Agreement error:", error);
+        res.status(500).send({ error: "Failed to submit agreement" });
+      }
+    });
+
+
+
+
+
+
+    // Get apartments with pagination & rent filter
+    app.get("/apartments", async (req, res) => {
+      try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 6;
+        const skip = (page - 1) * limit;
+
+        const minRent = parseInt(req.query.minRent) || 0;
+        const maxRent = parseInt(req.query.maxRent) || Infinity;
+
+        const filter = {
+          rent: { $gte: minRent, $lte: maxRent },
+        };
+
+        const apartments = await apartmentCollection
+          .find(filter)
+          .skip(skip)
+          .limit(limit)
+          .toArray();
+
+        const total = await apartmentCollection.countDocuments(filter);
+        console.log(total);
+
+        res.send({ apartments, total });
+      } catch (error) {
+        console.error("Fetch error:", error);
+        res.status(500).send({ error: "Failed to fetch apartments" });
+      }
+    });
+
+    // Ping MongoDB to confirm connection
     await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    console.log("Pinged your deployment. Successfully connected to MongoDB!");
   } finally {
-    // Ensures that the client will close when you finish/error
+    // Optional: close client if needed
     // await client.close();
   }
 }
+
 run().catch(console.dir);
 
-
-// Start server
+// Start the server
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
