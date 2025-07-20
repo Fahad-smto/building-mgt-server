@@ -37,8 +37,8 @@ async function run() {
 
     const apartmentCollection = client.db("towerTrackDB").collection("apartments");
     const agreementCollection = client.db("towerTrackDB").collection("agreements");
-    const announcementsCollection = client.db("towerTrackDB").collection('announcements')  
-
+    const announcementsCollection = client.db("towerTrackDB").collection('announcements')
+    const usersCollection = client.db('towerTrackDB').collection('user')
 
 
     // Insert apartment (use only for development/testing)
@@ -74,19 +74,19 @@ async function run() {
 
 
     // get announcement
- 
+
     app.get("/announcements", async (req, res) => {
-    try {
+      try {
         const announcements = await announcementsCollection
-            .find()
-            .sort({ date: -1 }) // Sort by newest first
-            .toArray();
+          .find()
+          .sort({ date: -1 }) // Sort by newest first
+          .toArray();
 
         res.send(announcements);
-    } catch (error) {
+      } catch (error) {
         res.status(500).send({ error: "Failed to fetch announcements" });
-    }
-});
+      }
+    });
 
 
 
@@ -124,6 +124,49 @@ async function run() {
     });
 
 
+
+    // GET all pending agreements
+    app.get("/agreements", async (req, res) => {
+      const status = req.query.status || "pending";
+      const result = await agreementCollection.find({ status }).toArray();
+      res.send(result);
+    });
+
+
+
+    // PATCH agreement status 
+    app.patch("/agreements/updateStatus/:email", async (req, res) => {
+      const email = req.params.email;
+      const { status } = req.body;
+
+      const result = await agreementCollection.updateOne(
+        { email },
+        { $set: { status } }
+      );
+
+      res.send(result);
+    });
+
+
+    // PATCH user role
+    // Add user with role: member
+    app.post("/users", async (req, res) => {
+      const userData = req.body;
+
+      try {
+        const existingUser = await usersCollection.findOne({ email: userData.email });
+
+        if (existingUser) {
+          return res.status(409).send({ message: "User already exists" });
+        }
+
+        const result = await usersCollection.insertOne(userData);
+        res.send(result);
+      } catch (error) {
+        console.error("Error adding user:", error);
+        res.status(500).send({ error: "Failed to add user" });
+      }
+    });
 
 
 
