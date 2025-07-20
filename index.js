@@ -148,7 +148,7 @@ async function run() {
     });
 
 
-    // PATCH user role
+
     // Add user with role: member
     app.post("/users", async (req, res) => {
       const userData = req.body;
@@ -168,6 +168,38 @@ async function run() {
       }
     });
 
+
+    //  Get all users with role=member
+    app.get("/users", async (req, res) => {
+      const role = req.query.role;
+      const filter = role ? { role } : {};
+      try {
+        const result = await usersCollection.find(filter).toArray();
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ error: "Failed to fetch users" });
+      }
+    });
+
+    //  Update user role
+    app.patch("/users/updateRole/:email", async (req, res) => {
+      const email = req.params.email;
+      const { role } = req.body;
+
+      try {
+        const result = await usersCollection.updateOne(
+          { email },
+          { $set: { role } }
+        );
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ error: "Failed to update role" });
+      }
+    });
+
+
+
+    
 
 
 
