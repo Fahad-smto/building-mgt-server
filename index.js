@@ -39,6 +39,8 @@ async function run() {
     const agreementCollection = client.db("towerTrackDB").collection("agreements");
     const announcementsCollection = client.db("towerTrackDB").collection('announcements')
     const usersCollection = client.db('towerTrackDB').collection('user')
+    const couponCollection = client.db('towerTrackDB').collection('coupon')
+    const paymentCollection = client.db('towerTrackDB').collection('payment')
 
 
     // Insert apartment (use only for development/testing)
@@ -197,10 +199,58 @@ async function run() {
       }
     });
 
+    // --------------------------------
 
 
-    
+    app.get('/users/:email', async (req, res) => {
+      const email = req.params.email;
+      try {
+        const user = await usersCollection.findOne({ email });
 
+        if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+
+        res.send(user);
+      } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error' });
+      }
+    });
+
+    // app.get("/coupons", async (req, res) => {
+    //   const code = req.query.code;
+    //   const coupon = await couponCollection.findOne({ code });
+    //   res.send(coupon);
+    // });
+
+
+
+    // app.post("/payments", async (req, res) => {
+    //   const payment = req.body;
+    //   const result = await paymentCollection.insertOne(payment);
+    //   res.send(result);
+    // });
+
+
+    // app.get("/payments/:email", async (req, res) => {
+    //   const email = req.params.email;
+
+    //   try {
+    //     const result = await paymentsCollection
+    //       .find({ email })
+    //       .sort({ date: -1 })
+    //       .toArray();
+
+    //     res.send(result);
+    //   } catch (error) {
+    //     console.error("Fetch payments failed:", error);
+    //     res.status(500).send({ error: "Could not fetch payments." });
+    //   }
+    // });
+
+
+    // -------------------------------------
 
 
     // Get apartments with pagination & rent filter
