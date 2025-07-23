@@ -201,8 +201,9 @@ async function run() {
 
     // --------------------------------
 
+    // agreementRequest api
 
-    app.get('/users/:email', async (req, res) => {
+    app.get('/users/agreements/:email', async (req, res) => {
       const email = req.params.email;
       try {
         const user = await usersCollection.findOne({ email });
@@ -217,6 +218,60 @@ async function run() {
         res.status(500).json({ message: 'Server error' });
       }
     });
+
+
+
+    // makeAdmin
+
+    app.get("/users/search", async (req, res) => {
+      const keyword = req.query.keyword || req.query.email;
+      if (!keyword) return res.json([]);
+
+      try {
+        const regex = new RegExp(keyword, "i");
+
+        const users = await usersCollection
+          .find({
+            $or: [
+              { name: { $regex: regex } },
+              { email: { $regex: regex } },
+            ],
+          })
+          .project({ name: 1, email: 1, role: 1 })
+          .toArray();
+
+        res.json(users);
+      } catch (error) {
+        console.error("Search error:", error);
+        res.status(500).json({ message: "Server error" });
+      }
+    });
+
+
+
+    // PATCH /users/role/:email
+    app.patch("/users/role/:email", async (req, res) => {
+      const { email } = req.params;
+      const { role } = req.body;
+
+      try {
+        const result = await usersCollection.updateOne(
+          { email },
+          { $set: { role } }
+        );
+
+        if (result.modifiedCount > 0) {
+          res.json({ success: true });
+        } else {
+          res.status(404).json({ error: "User not found or role unchanged" });
+        }
+      } catch (error) {
+        res.status(500).json({ error: "Failed to update user role" });
+      }
+    });
+
+
+
 
     // app.get("/coupons", async (req, res) => {
     //   const code = req.query.code;
