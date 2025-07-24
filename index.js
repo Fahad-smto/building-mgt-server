@@ -206,7 +206,7 @@ async function run() {
     app.get('/users/agreements/:email', async (req, res) => {
       const email = req.params.email;
       try {
-        const user = await usersCollection.findOne({ email });
+        const user = await usersCollection.find({ email }).toArray();
 
         if (!user) {
           return res.status(404).json({ message: 'User not found' });
@@ -217,7 +217,24 @@ async function run() {
         console.error(err);
         res.status(500).json({ message: 'Server error' });
       }
+
+
     });
+    // app.get('/users/payment/:email', async (req, res) => {
+    //   const email = req.params.email;
+    //   try {
+    //     const user = await usersCollection.find({ email }).toArray();
+
+    //     if (!user) {
+    //       return res.status(404).json({ message: 'User not found' });
+    //     }
+
+    //     res.send(user);
+    //   } catch (err) {
+    //     console.error(err);
+    //     res.status(500).json({ message: 'Server error' });
+    //   }
+    // });
 
 
 
@@ -249,6 +266,33 @@ async function run() {
 
 
 
+    // api fetch role by email
+
+    // server/routes/user.routes.js or similar
+
+    // app.get('/users/role', async (req, res) => {
+    //   const email = req.query.email;
+
+    //   if (!email) {
+    //     return res.status(400).json({ message: "Email query param is required" });
+    //   }
+
+    //   try {
+    //     const user = await usersCollection.findOne({ email: email });
+
+    //     if (!user) {
+    //       return res.status(404).json({ message: "User not found" });
+    //     }
+
+    //     res.send({ role: user.role || "user" }); // default role if undefined
+    //   } catch (error) {
+    //     res.status(500).json({ message: "Failed to get user role" });
+    //   }
+    // });
+
+
+
+
     // PATCH /users/role/:email
     app.patch("/users/role/:email", async (req, res) => {
       const { email } = req.params;
@@ -269,6 +313,23 @@ async function run() {
         res.status(500).json({ error: "Failed to update user role" });
       }
     });
+
+
+
+
+    // make payment
+
+    // // ✅ GET user info by email (used in useQuery)
+    // app.get('/users/:email', async (req, res) => {
+    //   const email = req.params.email;
+    //   const user = await usersCollection.findOne({ email });
+
+    //   if (!user) {
+    //     return res.status(404).json({ message: "User not found" });
+    //   }
+
+    //   res.send(user); // Includes role, rent, apartmentNo, floor, block, etc.
+    // });
 
 
 
