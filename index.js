@@ -319,17 +319,17 @@ async function run() {
 
     // make payment
 
-    // // ✅ GET user info by email (used in useQuery)
-    // app.get('/users/:email', async (req, res) => {
-    //   const email = req.params.email;
-    //   const user = await usersCollection.findOne({ email });
+    // ✅ GET user info by email (used in useQuery)
+    app.get('/users/:email', async (req, res) => {
+      const email = req.params.email;
+      const user = await usersCollection.findOne({ email });
 
-    //   if (!user) {
-    //     return res.status(404).json({ message: "User not found" });
-    //   }
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
 
-    //   res.send(user); // Includes role, rent, apartmentNo, floor, block, etc.
-    // });
+      res.send(user); // Includes role, rent, apartmentNo, floor, block, etc.
+    });
 
 
 
