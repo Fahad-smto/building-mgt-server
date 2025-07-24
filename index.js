@@ -220,6 +220,28 @@ async function run() {
 
 
     });
+
+
+    // Assuming Express app and MongoDB client already configured
+    app.get('/users/:email/role', async (req, res) => {
+      const email = req.params.email;
+      try {
+        const user = await client.db('towerTrackDB').collection('user').findOne({ email });
+
+        if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+
+        res.json({ role: user.role || 'user' });
+      } catch (error) {
+        console.error("Failed to fetch user role:", error);
+        res.status(500).json({ message: 'Internal server error' });
+      }
+    });
+
+
+
+
     // app.get('/users/payment/:email', async (req, res) => {
     //   const email = req.params.email;
     //   try {
