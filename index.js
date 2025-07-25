@@ -1,4 +1,5 @@
 const express = require("express");
+const { ObjectId } = require("mongodb");
 
 const { MongoClient, ServerApiVersion } = require("mongodb");
 require("dotenv").config();
@@ -385,6 +386,51 @@ async function run() {
     //   const coupon = await couponCollection.findOne({ code });
     //   res.send(coupon);
     // });
+
+
+
+    // ✅ Get all coupons
+    app.get("/coupons", async (req, res) => {
+      try {
+        const coupons = await couponCollection.find().toArray();
+        res.send(coupons); // MUST return raw array, not { coupons: [...] }
+      } catch (error) {
+        res.status(500).send({ message: "Failed to fetch coupons" });
+      }
+    });
+
+    // ✅ Add a new coupon
+    app.post("/coupons", async (req, res) => {
+      try {
+        const { code, discount } = req.body;
+        if (!code || !discount) {
+          return res.status(400).send({ message: "Code and discount are required" });
+        }
+
+        const result = await couponCollection.insertOne({ code, discount: parseInt(discount) });
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: "Failed to add coupon" });
+      }
+    });
+
+
+    // ✅ Delete a coupon by ID
+    app.delete("/coupons/:id", async (req, res) => {
+      try {
+        const id = req.params.id;
+        const result = await couponCollection.deleteOne({ _id: new ObjectId(id) });
+        if (result.deletedCount === 1) {
+          res.send({ success: true });
+        } else {
+          res.status(404).send({ message: "Coupon not found" });
+        }
+      } catch (error) {
+        console.error("Error deleting coupon:", error);
+        res.status(500).send({ message: "Internal Server Error" });
+      }
+    });
+
 
 
 
