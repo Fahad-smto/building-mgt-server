@@ -1,19 +1,24 @@
 const express = require("express");
-const cors = require("cors");
+
 const { MongoClient, ServerApiVersion } = require("mongodb");
 require("dotenv").config();
-
+const Stripe = require('stripe');
+const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 const app = express();
+const cors = require("cors");
+
+app.use(cors({
+  origin: "http://localhost:5173", // your frontend URL
+  credentials: true, // allow cookies and headers
+}));
+
+
+
+
+app.use(express.json());
+
 const port = process.env.PORT || 5000;
 
-// CORS options to allow frontend with credentials
-const corsOptions = {
-  origin: "http://localhost:5173", // frontend URL
-  credentials: true,               // allow cookies/auth headers
-};
-
-app.use(cors(corsOptions));
-app.use(express.json());
 
 // Root route
 app.get("/", (req, res) => {
@@ -242,6 +247,25 @@ async function run() {
 
 
 
+    // make Payment
+
+    app.post("/create-payment-intent", async (req, res) => {
+      const { amount } = req.body;
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount * 100, // convert to cents
+        currency: "usd", // or "bdt" if supported
+        payment_method_types: ["card"],
+      });
+
+      res.send({ clientSecret: paymentIntent.client_secret });
+    });
+
+
+
+
+
+
     // app.get('/users/payment/:email', async (req, res) => {
     //   const email = req.params.email;
     //   try {
@@ -364,11 +388,11 @@ async function run() {
 
 
 
-    // app.post("/payments", async (req, res) => {
-    //   const payment = req.body;
-    //   const result = await paymentCollection.insertOne(payment);
-    //   res.send(result);
-    // });
+    app.post("/payments", async (req, res) => {
+      const payment = req.body;
+      const result = await paymentCollection.insertOne(payment);
+      res.send(result);
+    });
 
 
     // app.get("/payments/:email", async (req, res) => {
@@ -386,6 +410,24 @@ async function run() {
     //     res.status(500).send({ error: "Could not fetch payments." });
     //   }
     // });
+
+
+    app.get("/payments", async (req, res) => {
+      try {
+        const email = req.query.email;
+        if (!email) return res.status(400).send({ error: "Email is required" });
+
+        const payments = await paymentCollection
+          .find({ email })
+          .sort({ date: -1 })
+          .toArray();
+
+        res.send(payments);
+      } catch (error) {
+        res.status(500).send({ error: "Failed to fetch payment history" });
+      }
+    });
+
 
 
     // -------------------------------------
