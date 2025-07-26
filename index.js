@@ -48,19 +48,7 @@ async function run() {
     const couponCollection = client.db('towerTrackDB').collection('coupon')
     const paymentCollection = client.db('towerTrackDB').collection('payment')
 
-
-    // // Insert apartment (use only for development/testing)
-    // app.post("/apartments", async (req, res) => {
-    //   try {
-    //     const apartment = req.body;
-    //     const result = await apartmentCollection.insertOne(apartment);
-    //     res.send(result);
-    //   } catch (error) {
-    //     console.error("Error inserting apartment:", error);
-    //     res.status(500).send({ error: "Failed to insert apartment" });
-    //   }
-    // });
-
+ 
     // make announcement
 
     app.post("/announcements", async (req, res) => {
