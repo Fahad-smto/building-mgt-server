@@ -49,17 +49,17 @@ async function run() {
     const paymentCollection = client.db('towerTrackDB').collection('payment')
 
 
-    // Insert apartment (use only for development/testing)
-    app.post("/apartments", async (req, res) => {
-      try {
-        const apartment = req.body;
-        const result = await apartmentCollection.insertOne(apartment);
-        res.send(result);
-      } catch (error) {
-        console.error("Error inserting apartment:", error);
-        res.status(500).send({ error: "Failed to insert apartment" });
-      }
-    });
+    // // Insert apartment (use only for development/testing)
+    // app.post("/apartments", async (req, res) => {
+    //   try {
+    //     const apartment = req.body;
+    //     const result = await apartmentCollection.insertOne(apartment);
+    //     res.send(result);
+    //   } catch (error) {
+    //     console.error("Error inserting apartment:", error);
+    //     res.status(500).send({ error: "Failed to insert apartment" });
+    //   }
+    // });
 
     // make announcement
 
@@ -328,7 +328,7 @@ async function run() {
         return res.status(404).json({ message: "User not found" });
       }
 
-      res.send(user); // Includes role, rent, apartmentNo, floor, block, etc.
+      res.send(user);  
     });
 
 
@@ -337,7 +337,7 @@ async function run() {
     app.get("/coupons", async (req, res) => {
       try {
         const coupons = await couponCollection.find().toArray();
-        res.send(coupons); // MUST return raw array, not { coupons: [...] }
+        res.send(coupons);  
       } catch (error) {
         res.status(500).send({ message: "Failed to fetch coupons" });
       }
@@ -385,8 +385,7 @@ async function run() {
     });
 
 
-   
-
+  
 
     app.get("/payments", async (req, res) => {
       try {
@@ -403,10 +402,6 @@ async function run() {
         res.status(500).send({ error: "Failed to fetch payment history" });
       }
     });
-
-
-
-    // -------------------------------------
 
 
     // Get apartments with pagination & rent filter
@@ -443,7 +438,7 @@ async function run() {
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. Successfully connected to MongoDB!");
   } finally {
-    // Optional: close client if needed
+  
     // await client.close();
   }
 }
