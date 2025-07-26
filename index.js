@@ -264,27 +264,6 @@ async function run() {
 
 
 
-
-
-
-    // app.get('/users/payment/:email', async (req, res) => {
-    //   const email = req.params.email;
-    //   try {
-    //     const user = await usersCollection.find({ email }).toArray();
-
-    //     if (!user) {
-    //       return res.status(404).json({ message: 'User not found' });
-    //     }
-
-    //     res.send(user);
-    //   } catch (err) {
-    //     console.error(err);
-    //     res.status(500).json({ message: 'Server error' });
-    //   }
-    // });
-
-
-
     // makeAdmin
 
     app.get("/users/search", async (req, res) => {
@@ -310,32 +289,6 @@ async function run() {
         res.status(500).json({ message: "Server error" });
       }
     });
-
-
-
-    // api fetch role by email
-
-    // server/routes/user.routes.js or similar
-
-    // app.get('/users/role', async (req, res) => {
-    //   const email = req.query.email;
-
-    //   if (!email) {
-    //     return res.status(400).json({ message: "Email query param is required" });
-    //   }
-
-    //   try {
-    //     const user = await usersCollection.findOne({ email: email });
-
-    //     if (!user) {
-    //       return res.status(404).json({ message: "User not found" });
-    //     }
-
-    //     res.send({ role: user.role || "user" }); // default role if undefined
-    //   } catch (error) {
-    //     res.status(500).json({ message: "Failed to get user role" });
-    //   }
-    // });
 
 
 
@@ -366,7 +319,7 @@ async function run() {
 
     // make payment
 
-    // ✅ GET user info by email (used in useQuery)
+    // GET user info by email (used in useQuery)
     app.get('/users/:email', async (req, res) => {
       const email = req.params.email;
       const user = await usersCollection.findOne({ email });
@@ -380,16 +333,7 @@ async function run() {
 
 
 
-
-    // app.get("/coupons", async (req, res) => {
-    //   const code = req.query.code;
-    //   const coupon = await couponCollection.findOne({ code });
-    //   res.send(coupon);
-    // });
-
-
-
-    // ✅ Get all coupons
+    // Get all coupons
     app.get("/coupons", async (req, res) => {
       try {
         const coupons = await couponCollection.find().toArray();
@@ -399,7 +343,7 @@ async function run() {
       }
     });
 
-    // ✅ Add a new coupon
+    //  Add a new coupon
     app.post("/coupons", async (req, res) => {
       try {
         const { code, discount } = req.body;
@@ -415,7 +359,7 @@ async function run() {
     });
 
 
-    // ✅ Delete a coupon by ID
+    // Delete a coupon by ID
     app.delete("/coupons/:id", async (req, res) => {
       try {
         const id = req.params.id;
@@ -441,21 +385,7 @@ async function run() {
     });
 
 
-    // app.get("/payments/:email", async (req, res) => {
-    //   const email = req.params.email;
-
-    //   try {
-    //     const result = await paymentsCollection
-    //       .find({ email })
-    //       .sort({ date: -1 })
-    //       .toArray();
-
-    //     res.send(result);
-    //   } catch (error) {
-    //     console.error("Fetch payments failed:", error);
-    //     res.status(500).send({ error: "Could not fetch payments." });
-    //   }
-    // });
+   
 
 
     app.get("/payments", async (req, res) => {
