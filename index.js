@@ -9,8 +9,8 @@ const app = express();
 const cors = require("cors");
 
 app.use(cors({
-  origin: "http://localhost:5173", // your frontend URL
-  credentials: true, // allow cookies and headers
+  origin: ['https://building-mgt.web.app',"http://localhost:5173"],  
+  credentials: true, 
 }));
 
 
@@ -37,9 +37,9 @@ const client = new MongoClient(uri, {
   },
 });
 
-async function run() {
-  try {
-    await client.connect();
+// async function run() {
+//   try {
+//     await client.connect();
 
     const apartmentCollection = client.db("towerTrackDB").collection("apartments");
     const agreementCollection = client.db("towerTrackDB").collection("agreements");
@@ -47,8 +47,8 @@ async function run() {
     const usersCollection = client.db('towerTrackDB').collection('user')
     const couponCollection = client.db('towerTrackDB').collection('coupon')
     const paymentCollection = client.db('towerTrackDB').collection('payment')
-
- 
+   
+   
     // make announcement
 
     app.post("/announcements", async (req, res) => {
@@ -316,7 +316,7 @@ async function run() {
         return res.status(404).json({ message: "User not found" });
       }
 
-      res.send(user);  
+      res.send(user);
     });
 
 
@@ -325,7 +325,7 @@ async function run() {
     app.get("/coupons", async (req, res) => {
       try {
         const coupons = await couponCollection.find().toArray();
-        res.send(coupons);  
+        res.send(coupons);
       } catch (error) {
         res.status(500).send({ message: "Failed to fetch coupons" });
       }
@@ -373,7 +373,7 @@ async function run() {
     });
 
 
-  
+
 
     app.get("/payments", async (req, res) => {
       try {
@@ -422,16 +422,16 @@ async function run() {
       }
     });
 
-    // Ping MongoDB to confirm connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. Successfully connected to MongoDB!");
-  } finally {
-  
-    // await client.close();
-  }
-}
+//     // Ping MongoDB to confirm connection
+//     await client.db("admin").command({ ping: 1 });
+//     console.log("Pinged your deployment. Successfully connected to MongoDB!");
+//   } finally {
 
-run().catch(console.dir);
+//     // await client.close();
+//   }
+// }
+
+// run().catch(console.dir);
 
 // Start the server
 app.listen(port, () => {
